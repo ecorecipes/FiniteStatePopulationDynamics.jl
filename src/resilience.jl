@@ -50,27 +50,38 @@ A time-dependent term without `period` throws an `ArgumentError`. `u` is used on
 state-dependent route. Delay and stochastic reaction problems have no single operator; see
 their `linearise` methods.
 """
-function ResilienceCore.linearise(prob::FiniteStateGeneratorProblem, u = nothing; p = prob.p,
-                                  t = first(prob.tspan), period = nothing, steps::Integer = 100,
-                                  tol = 1e-8, check = true)
+function ResilienceCore.linearise(
+        prob::FiniteStateGeneratorProblem, u = nothing; p = prob.p,
+        t = first(prob.tspan), period = nothing, steps::Integer = 100,
+        tol = 1.0e-8, check = true
+    )
     u0 = Vector{Float64}(something(u, prob.u0))
     gdep = _dependence(_generator_value, prob.generator, u0, p, t)
     sdep = _dependence(_source_value, prob.source, u0, p, t)
     hassource = sdep != :none && !(sdep == :constant && all(iszero, _source_vector(prob.source, u0, p, t)))
     if gdep == :state || sdep == :state || (prob.normalize && hassource)
-        u === nothing && throw(ArgumentError(
-            "this model is density-dependent (its generator or source depends on the state, or it is " *
-            "normalised with a source): pass the equilibrium to linearise at, as `linearise(prob, u)`"))
+        u === nothing && throw(
+            ArgumentError(
+                "this model is density-dependent (its generator or source depends on the state, or it is " *
+                    "normalised with a source): pass the equilibrium to linearise at, as `linearise(prob, u)`"
+            )
+        )
         return ResilienceCore.linearise(to_ode_problem(prob), u0; p = p, t = t, tol = tol, check = check)
     end
     if period !== nothing
-        prob.normalize && throw(ArgumentError(
-            "a normalised model with a periodic generator is non-linear; linearise its un-normalised generator"))
+        prob.normalize && throw(
+            ArgumentError(
+                "a normalised model with a periodic generator is non-linear; linearise its un-normalised generator"
+            )
+        )
         return ResilienceCore.periodic_generator(τ -> _generator_at(prob, u0, p, t + τ), period; steps = steps)
     end
-    (gdep == :time || sdep == :time) && throw(ArgumentError(
-        "the generator or source depends on time: pass `period = T` for a periodic model, or give a " *
-        "constant generator"))
+    (gdep == :time || sdep == :time) && throw(
+        ArgumentError(
+            "the generator or source depends on time: pass `period = T` for a periodic model, or give a " *
+                "constant generator"
+        )
+    )
     G = _generator_at(prob, u0, p, t)
     hassource || return ResilienceCore.Generator(G)
     b = _source_vector(prob.source, u0, p, t)
@@ -85,10 +96,13 @@ roots, so there is no matrix whose spectrum gives the stability. Expand each del
 stages (a linear chain trick) and linearise the resulting `FiniteStateGeneratorProblem`, or use
 simulation-based measures of recovery.
 """
-ResilienceCore.linearise(::DelayFiniteStateProblem, args...; kwargs...) = throw(ArgumentError(
-    "a delay problem has no single operator: its characteristic equation has infinitely many roots. " *
-    "Expand the delays into chains of stages and linearise the resulting FiniteStateGeneratorProblem, " *
-    "or use simulation-based measures of recovery"))
+ResilienceCore.linearise(::DelayFiniteStateProblem, args...; kwargs...) = throw(
+    ArgumentError(
+        "a delay problem has no single operator: its characteristic equation has infinitely many roots. " *
+            "Expand the delays into chains of stages and linearise the resulting FiniteStateGeneratorProblem, " *
+            "or use simulation-based measures of recovery"
+    )
+)
 
 """
     linearise(prob::FiniteStateReactionProblem, args...; kwargs...)
@@ -97,6 +111,9 @@ Not defined: a reaction problem is a stochastic jump process with no single oper
 follows the deterministic generator problem with the same rates; linearise that, or use
 trajectory-based measures (recovery times, variability) on simulated realisations.
 """
-ResilienceCore.linearise(::FiniteStateReactionProblem, args...; kwargs...) = throw(ArgumentError(
-    "a reaction problem is a stochastic jump process with no single operator: linearise the deterministic " *
-    "FiniteStateGeneratorProblem of its mean, or use trajectory-based measures on simulated realisations"))
+ResilienceCore.linearise(::FiniteStateReactionProblem, args...; kwargs...) = throw(
+    ArgumentError(
+        "a reaction problem is a stochastic jump process with no single operator: linearise the deterministic " *
+            "FiniteStateGeneratorProblem of its mean, or use trajectory-based measures on simulated realisations"
+    )
+)

@@ -7,8 +7,10 @@ using SciMLBase: DDEProblem, ODEProblem, remake as sciml_remake
     domain = DiscreteDomain([:juvenile, :adult])
 
     @testset "FiniteStateGeneratorProblem to ODEProblem" begin
-        G = [-0.5 0.2;
-              0.1 -0.3]
+        G = [
+            -0.5 0.2;
+            0.1 -0.3
+        ]
         u0 = [1.0, 0.5]
         prob = FiniteStateGeneratorProblem(G, domain, u0, (0.0, 2.0); source = [0.1, 0.0])
         odeprob = to_ode_problem(prob)
@@ -47,14 +49,20 @@ using SciMLBase: DDEProblem, ODEProblem, remake as sciml_remake
         odeprob = to_ode_problem(prob)
         du = zeros(2)
         odeprob.f(du, odeprob.u0, odeprob.p, 0.0)
-        @test sum(du) ≈ 0.0 atol = 1e-10
+        @test sum(du) ≈ 0.0 atol = 1.0e-10
     end
 
     @testset "DelayFiniteStateProblem to DDEProblem" begin
-        G = [-0.5 0.0;
-              0.2 -0.1]
-        delay = DelayGeneratorTerm(1.0, [0.0 0.4;
-                                         0.0 0.0])
+        G = [
+            -0.5 0.0;
+            0.2 -0.1
+        ]
+        delay = DelayGeneratorTerm(
+            1.0, [
+                0.0 0.4;
+                0.0 0.0
+            ]
+        )
         history(p, t) = [2.0, 1.0]
         u0 = [1.0, 0.5]
 
@@ -72,36 +80,44 @@ using SciMLBase: DDEProblem, ODEProblem, remake as sciml_remake
 
     @testset "Finite-state solve wrappers" begin
         odeprob = FiniteStateGeneratorProblem(
-            [-0.2 0.0;
-              0.0 -0.1],
+            [
+                -0.2 0.0;
+                0.0 -0.1
+            ],
             domain,
             [1.0, 2.0],
             (0.0, 1.0),
         )
-        odesol = solve(odeprob, OrdinaryDiffEq.Tsit5(); saveat = 1.0, reltol = 1e-8, abstol = 1e-10)
-        @test odesol.u[end] ≈ [exp(-0.2), 2.0 * exp(-0.1)] rtol = 1e-6
+        odesol = solve(odeprob, OrdinaryDiffEq.Tsit5(); saveat = 1.0, reltol = 1.0e-8, abstol = 1.0e-10)
+        @test odesol.u[end] ≈ [exp(-0.2), 2.0 * exp(-0.1)] rtol = 1.0e-6
 
         delayprob = DelayFiniteStateProblem(
-            [-0.2 0.0;
-              0.0 -0.1],
+            [
+                -0.2 0.0;
+                0.0 -0.1
+            ],
             [DelayGeneratorTerm(0.5, zeros(2, 2))],
             domain,
             [1.0, 2.0],
             (p, t) -> [1.0, 2.0],
             (0.0, 1.0),
         )
-        ddesol = solve(delayprob,
+        ddesol = solve(
+            delayprob,
             DelayDiffEq.MethodOfSteps(OrdinaryDiffEq.Tsit5());
             saveat = 1.0,
-            reltol = 1e-8,
-            abstol = 1e-10)
-        @test ddesol.u[end] ≈ [exp(-0.2), 2.0 * exp(-0.1)] rtol = 1e-6
+            reltol = 1.0e-8,
+            abstol = 1.0e-10
+        )
+        @test ddesol.u[end] ≈ [exp(-0.2), 2.0 * exp(-0.1)] rtol = 1.0e-6
     end
 
     @testset "Finite-state solve dispatch errors" begin
         prob = FiniteStateGeneratorProblem([-0.2 0.0; 0.0 -0.1], domain, [1.0, 1.0], (0.0, 1.0))
-        dprob = DelayFiniteStateProblem([-0.2 0.0; 0.0 -0.1], [DelayGeneratorTerm(1.0, zeros(2, 2))],
-            domain, [1.0, 1.0], (p, t) -> [1.0, 1.0], (0.0, 1.0))
+        dprob = DelayFiniteStateProblem(
+            [-0.2 0.0; 0.0 -0.1], [DelayGeneratorTerm(1.0, zeros(2, 2))],
+            domain, [1.0, 1.0], (p, t) -> [1.0, 1.0], (0.0, 1.0)
+        )
 
         @test_throws ArgumentError solve(prob)
         @test_throws ArgumentError solve(prob, DirectIteration())

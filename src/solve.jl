@@ -1,7 +1,10 @@
 function CommonSolve.solve(prob::AbstractFiniteStateDynamicsProblem; kwargs...)
-    throw(ArgumentError(
-        "Finite-state continuous-time dynamics problems require an explicit SciML time-stepping algorithm. " *
-        "Use to_ode_problem/to_dde_problem or call solve(prob, alg) with a SciML algorithm."))
+    throw(
+        ArgumentError(
+            "Finite-state continuous-time dynamics problems require an explicit SciML time-stepping algorithm. " *
+                "Use to_ode_problem/to_dde_problem or call solve(prob, alg) with a SciML algorithm."
+        )
+    )
 end
 
 function CommonSolve.solve(prob::FiniteStateGeneratorProblem, ::DirectIteration; kwargs...)

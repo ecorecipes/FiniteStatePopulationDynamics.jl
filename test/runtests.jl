@@ -11,4 +11,6 @@ using FiniteStatePopulationDynamics
     include("test_events.jl")
     include("test_demographic.jl")
     include("test_resilience.jl")
+    include("test_aqua.jl")
+    include("test_jet.jl")
 end

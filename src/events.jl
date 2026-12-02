@@ -14,8 +14,12 @@ Return the 1-based integer index of `label` in a `DiscreteDomain`. Accepts any
 labels are returned as-is.
 """
 function state_index(domain, label::Integer)
-    1 <= label <= _finite_state_dimension(domain) ||
-        throw(BoundsError(domain, label))
+    dim = _finite_state_dimension(domain)
+    if dim === nothing
+        label >= 1 || throw(BoundsError(domain, label))
+    else
+        1 <= label <= dim || throw(BoundsError(domain, label))
+    end
     return Int(label)
 end
 
@@ -87,8 +91,10 @@ to `solve` to guarantee each event time is exactly visited.
 function scheduled_event(times, affect!; save_positions = (true, true))
     time_set = Set(Float64.(collect(Iterators.flatten((times,)))))
     condition(u, t, integrator) = t in time_set
-    return SciMLBase.DiscreteCallback(condition, affect!;
-        save_positions = save_positions)
+    return SciMLBase.DiscreteCallback(
+        condition, affect!;
+        save_positions = save_positions
+    )
 end
 
 """
@@ -98,8 +104,10 @@ Build a `SciMLBase.DiscreteCallback` that fires on a regular schedule
 `t0, t0+period, t0+2*period, ...`. Callers should pass matching `tstops` to
 `solve` so the events are not skipped by adaptive time stepping.
 """
-function periodic_event(period::Real, affect!; t0::Real = 0.0,
-        save_positions = (true, true))
+function periodic_event(
+        period::Real, affect!; t0::Real = 0.0,
+        save_positions = (true, true)
+    )
     period > 0 || throw(ArgumentError("period must be positive"))
     t0f = float(t0)
     periodf = float(period)
@@ -107,10 +115,12 @@ function periodic_event(period::Real, affect!; t0::Real = 0.0,
         t < t0f && return false
         rel = (t - t0f) / periodf
         rounded = round(rel)
-        return abs(rel - rounded) < 1e-12 && rounded >= 0
+        return abs(rel - rounded) < 1.0e-12 && rounded >= 0
     end
-    return SciMLBase.DiscreteCallback(condition, affect!;
-        save_positions = save_positions)
+    return SciMLBase.DiscreteCallback(
+        condition, affect!;
+        save_positions = save_positions
+    )
 end
 
 """
@@ -121,8 +131,10 @@ Build a `SciMLBase.ContinuousCallback` that fires when the scalar-valued
 `ContinuousCallback` (e.g., `rootfind`, `interp_points`).
 """
 function threshold_event(condition, affect!; save_positions = (true, true), kwargs...)
-    return SciMLBase.ContinuousCallback(condition, affect!;
-        save_positions = save_positions, kwargs...)
+    return SciMLBase.ContinuousCallback(
+        condition, affect!;
+        save_positions = save_positions, kwargs...
+    )
 end
 
 """

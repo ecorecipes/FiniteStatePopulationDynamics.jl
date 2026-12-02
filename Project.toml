@@ -16,22 +16,27 @@ ResilienceCore = {rev = "main", url = "https://github.com/ecorecipes/ResilienceC
 StructuredPopulationCore = {rev = "main", url = "https://github.com/ecorecipes/ProjectionModels.jl"}
 
 [compat]
+Aqua = "0.8"
 CommonSolve = "0.2"
 DelayDiffEq = "6"
 ForwardDiff = "0.10, 1"
+JET = "0.11, 0.12, 0.13"
 LinearAlgebra = "1"
 OrdinaryDiffEq = "7"
 Random = "1"
 ResilienceCore = "0.1"
 SciMLBase = "3.58"
 StructuredPopulationCore = "0.1.2"
+Test = "1"
 julia = "1.13"
 
 [extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 DelayDiffEq = "bcd4f6db-9728-5f36-b5f7-82caef46ccdb"
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 OrdinaryDiffEq = "1dea7af3-3e70-54e6-95c3-0bf5283fa5ed"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "OrdinaryDiffEq", "DelayDiffEq", "ForwardDiff"]
+test = ["Test", "Aqua", "JET", "OrdinaryDiffEq", "DelayDiffEq", "ForwardDiff"]

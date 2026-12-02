@@ -49,13 +49,15 @@ end
     affect! = integ -> scale_state!(integ, domain, :adult, 0.5)
     cb = scheduled_event(harvest_time, affect!)
 
-    prob = FiniteStateGeneratorProblem(G, domain, [10.0, 10.0], (0.0, 10.0);
-        callbacks = cb)
+    prob = FiniteStateGeneratorProblem(
+        G, domain, [10.0, 10.0], (0.0, 10.0);
+        callbacks = cb
+    )
     sol = solve(prob, Tsit5(); tstops = [harvest_time])
 
-    before = sol(harvest_time - 1e-6)
-    after = sol(harvest_time + 1e-6)
-    @test after[2] ≈ 0.5 * before[2] atol = 1e-3
+    before = sol(harvest_time - 1.0e-6)
+    after = sol(harvest_time + 1.0e-6)
+    @test after[2] ≈ 0.5 * before[2] atol = 1.0e-3
 end
 
 @testset "Periodic pulse fires repeatedly" begin
@@ -66,8 +68,10 @@ end
     affect! = integ -> add_to_state!(integ, domain, :adult, 5.0)
     cb = periodic_event(1.0, affect!; t0 = 1.0)
 
-    prob = FiniteStateGeneratorProblem(G, domain, [1.0], (0.0, 5.0);
-        callbacks = cb)
+    prob = FiniteStateGeneratorProblem(
+        G, domain, [1.0], (0.0, 5.0);
+        callbacks = cb
+    )
     sol = solve(prob, Tsit5(); tstops = collect(pulse_times))
 
     # Compare at t=5 vs. unpulsed baseline
@@ -91,8 +95,10 @@ end
     end
     cb = threshold_event(condition, affect!)
 
-    prob = FiniteStateGeneratorProblem(G, domain, [1.0], (0.0, 10.0);
-        callbacks = cb)
+    prob = FiniteStateGeneratorProblem(
+        G, domain, [1.0], (0.0, 10.0);
+        callbacks = cb
+    )
     sol = solve(prob, Tsit5())
 
     @test fired[]
@@ -109,8 +115,10 @@ end
     prob_cb = scheduled_event(1.0, integ -> (prob_affect_calls[] += 1))
     user_cb = scheduled_event(2.0, integ -> (user_affect_calls[] += 1))
 
-    prob = FiniteStateGeneratorProblem(G, domain, [1.0, 1.0], (0.0, 3.0);
-        callbacks = prob_cb)
+    prob = FiniteStateGeneratorProblem(
+        G, domain, [1.0, 1.0], (0.0, 3.0);
+        callbacks = prob_cb
+    )
     sol = solve(prob, Tsit5(); callback = user_cb, tstops = [1.0, 2.0])
 
     @test prob_affect_calls[] == 1
@@ -132,8 +140,10 @@ end
     cb1 = scheduled_event(1.0, integ -> nothing)
     cb2 = scheduled_event(2.0, integ -> nothing)
 
-    prob = FiniteStateGeneratorProblem(G, domain, [1.0, 1.0], (0.0, 3.0);
-        callbacks = cb1)
+    prob = FiniteStateGeneratorProblem(
+        G, domain, [1.0, 1.0], (0.0, 3.0);
+        callbacks = cb1
+    )
     @test prob.callbacks === cb1
 
     prob2 = FiniteStatePopulationDynamics.remake(prob)

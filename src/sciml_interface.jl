@@ -7,14 +7,20 @@ function generator_matrix(value::AbstractMatrix)
 end
 
 function generator_matrix(value)
-    throw(ArgumentError(
-        "generator must materialize to an AbstractMatrix, got $(typeof(value))"))
+    throw(
+        ArgumentError(
+            "generator must materialize to an AbstractMatrix, got $(typeof(value))"
+        )
+    )
 end
 
 function _materialize_generator_matrix(value, n::Int)
     matrix = generator_matrix(value)
-    size(matrix) == (n, n) || throw(DimensionMismatch(
-        "generator matrix has size $(size(matrix)); expected ($n, $n)"))
+    size(matrix) == (n, n) || throw(
+        DimensionMismatch(
+            "generator matrix has size $(size(matrix)); expected ($n, $n)"
+        )
+    )
     return matrix
 end
 
@@ -30,8 +36,11 @@ function _materialize_generator_value(generator, u, p, t)
     elseif applicable(generator, t, p)
         return generator(t, p)
     else
-        throw(ArgumentError(
-            "generator $(typeof(generator)) is neither a matrix nor callable as (u, p, t)"))
+        throw(
+            ArgumentError(
+                "generator $(typeof(generator)) is neither a matrix nor callable as (u, p, t)"
+            )
+        )
     end
 end
 
@@ -48,18 +57,27 @@ function _source_vector(source, u, p, t)
     elseif applicable(source, t, p)
         source(t, p)
     else
-        throw(ArgumentError(
-            "source $(typeof(source)) is neither a vector nor callable as (u, p, t)"))
+        throw(
+            ArgumentError(
+                "source $(typeof(source)) is neither a vector nor callable as (u, p, t)"
+            )
+        )
     end
-    length(value) == length(u) || throw(DimensionMismatch(
-        "source has length $(length(value)); expected $(length(u))"))
+    length(value) == length(u) || throw(
+        DimensionMismatch(
+            "source has length $(length(value)); expected $(length(u))"
+        )
+    )
     return collect(eltype(u).(value))
 end
 
 function _lagged_state(history, p, t, n::Int, T::Type)
     value = history(p, t)
-    length(value) == n || throw(DimensionMismatch(
-        "history returned length $(length(value)); expected $(n)"))
+    length(value) == n || throw(
+        DimensionMismatch(
+            "history returned length $(length(value)); expected $(n)"
+        )
+    )
     return collect(T.(value))
 end
 
@@ -80,8 +98,11 @@ function _delay_term_matrix(term::DelayGeneratorTerm, u, history, p, t)
     elseif applicable(op, p, t)
         op(p, t)
     else
-        throw(ArgumentError(
-            "delay operator $(typeof(op)) is neither a matrix nor callable with supported signatures"))
+        throw(
+            ArgumentError(
+                "delay operator $(typeof(op)) is neither a matrix nor callable with supported signatures"
+            )
+        )
     end
     return value
 end
@@ -90,7 +111,7 @@ function _apply_finite_state_normalization!(du, u)
     total = sum(u)
     total > zero(total) || return
     growth = sum(du) / total
-    du .-= growth .* u
+    return du .-= growth .* u
 end
 
 """
@@ -102,7 +123,8 @@ function to_ode_problem(prob::FiniteStateGeneratorProblem)
     function generator_ode!(du, u, p, t)
         G = _materialize_generator_matrix(
             _materialize_generator_value(prob.generator, u, p, t),
-            length(u))
+            length(u)
+        )
         mul!(du, G, u)
         du .+= _source_vector(prob.source, u, p, t)
         prob.normalize && _apply_finite_state_normalization!(du, u)
@@ -121,14 +143,18 @@ function to_dde_problem(prob::DelayFiniteStateProblem)
     function generator_dde!(du, u, h, p, t)
         G = _materialize_generator_matrix(
             _materialize_generator_value(prob.generator, u, p, t),
-            length(u))
+            length(u)
+        )
         mul!(du, G, u)
         for term in prob.delay_terms
             lagged_u = _lagged_state(h, p, t - term.lag, length(u), eltype(u))
             delayed = _delay_term_matrix(term, u, h, p, t)
             if delayed isa AbstractVector
-                length(delayed) == length(u) || throw(DimensionMismatch(
-                    "delay term vector has length $(length(delayed)); expected $(length(u))"))
+                length(delayed) == length(u) || throw(
+                    DimensionMismatch(
+                        "delay term vector has length $(length(delayed)); expected $(length(u))"
+                    )
+                )
                 du .+= eltype(u).(delayed)
             else
                 Aτ = _materialize_generator_matrix(delayed, length(u))
@@ -139,6 +165,8 @@ function to_dde_problem(prob::DelayFiniteStateProblem)
         prob.normalize && _apply_finite_state_normalization!(du, u)
         return nothing
     end
-    return SciMLBase.DDEProblem(generator_dde!, prob.u0, prob.history, prob.tspan, prob.p;
-        constant_lags = lags)
+    return SciMLBase.DDEProblem(
+        generator_dde!, prob.u0, prob.history, prob.tspan, prob.p;
+        constant_lags = lags
+    )
 end
