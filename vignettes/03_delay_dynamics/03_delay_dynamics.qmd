@@ -120,6 +120,7 @@ prob_long.tspan
 - `DelayFiniteStateProblem` holds the instantaneous generator, a
   vector of delay terms, the domain, history function, and tspan.
 - `to_dde_problem` lowers to SciML; `MethodOfSteps(·)` solves.
-- This closes the core FSPD API surface; all concrete problem types,
-  structures, and state/time semantic markers are now exercised across
-  vignettes 01–03.
+- This completes the deterministic ODE and DDE generator surface across
+  vignettes 01–03; see vignette 04 (`04_demographic_stochasticity`) for
+  exact continuous-time Markov jump processes (`FiniteStateReactionProblem`,
+  `Demographic()`, `gillespie`, and `demographic_ensemble`).

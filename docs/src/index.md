@@ -2,11 +2,11 @@
 
 Finite-state, continuous-time population dynamics in Julia.
 
-This package is the deterministic generator-based sibling of
+This package is the continuous-time sibling of
 `MatrixProjectionModels.jl`: it takes the same discrete-stage state space and
-lifts it into continuous time via infinitesimal generator matrices and delay
-generator terms. Broad stochastic continuous-time semantics are intentionally
-deferred to future extension packages.
+lifts it into continuous time via infinitesimal generator matrices, delay
+generator terms, and exact continuous-time Markov jump processes for
+demographic stochasticity.
 
 ## Problem types
 
@@ -14,6 +14,14 @@ deferred to future extension packages.
 FiniteStateGeneratorProblem
 DelayFiniteStateProblem
 DelayGeneratorTerm
+FiniteStateReactionProblem
+FiniteStateDemographicSolution
+```
+
+## Demographic stochasticity
+
+```@docs
+demographic_ensemble
 ```
 
 ## SciML lowering and solving

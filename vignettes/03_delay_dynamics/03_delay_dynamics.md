@@ -15,8 +15,10 @@ Many population processes incorporate time lags — maturation delays,
 gestation, cohort effects. FSPD supports **delay-generator terms** of
 the form
 
-$$\frac{d\mathbf{n}}{dt} = \mathbf{G}\,\mathbf{n}(t) +
-  \sum_k \mathbf{H}_k\, \mathbf{n}(t - \tau_k) + \mathbf{s}(t),$$
+$$
+\frac{d\mathbf{n}}{dt} = \mathbf{G}\,\mathbf{n}(t) +
+  \sum_k \mathbf{H}_k\, \mathbf{n}(t - \tau_k) + \mathbf{s}(t),
+$$
 
 lowered to SciML `DDEProblem`s via `to_dde_problem` and solved with
 `DelayDiffEq.MethodOfSteps`.
@@ -94,8 +96,8 @@ sol_direct.u[end]
 ```
 
     2-element Vector{Float64}:
-     0.5639834026195565
-     5.8095911171326255
+     0.563983402624919
+     5.809591117122757
 
 ## Multiple delay kernels
 
@@ -134,6 +136,8 @@ prob_long.tspan
 - `DelayFiniteStateProblem` holds the instantaneous generator, a vector
   of delay terms, the domain, history function, and tspan.
 - `to_dde_problem` lowers to SciML; `MethodOfSteps(·)` solves.
-- This closes the core FSPD API surface; all concrete problem types,
-  structures, and state/time semantic markers are now exercised across
-  vignettes 01–03.
+- This completes the deterministic ODE and DDE generator surface across
+  vignettes 01–03; see vignette 04 (`04_demographic_stochasticity`) for
+  exact continuous-time Markov jump processes
+  (`FiniteStateReactionProblem`, `Demographic()`, `gillespie`, and
+  `demographic_ensemble`).
